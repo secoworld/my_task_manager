@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>任务管理器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h1>任务管理器</h1>
+      <div class="header-actions">
+        <button class="btn btn-header" onclick="toggleTheme()" id="themeBtn" title="切换主题">
+          🌙
+        </button>
+        <div class="menu-dropdown">
+          <button class="btn btn-header" onclick="toggleMenu()" id="menuBtn">
+            ⚙️
+          </button>
+          <div class="dropdown-content" id="menuDropdown">
+            <div class="dropdown-item" onclick="openCategoryModal()">🏷️ 管理分类</div>
+            <div class="dropdown-item" onclick="exportData()">💾 导出数据</div>
+            <div class="dropdown-item" onclick="importData()">📂 导入数据</div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" onclick="openDataFolder()">📁 打开数据目录</div>
+            <div class="dropdown-item" onclick="showShortcuts()">⌨️ 快捷键</div>
+          </div>
+        </div>
+        <button class="btn btn-header" onclick="toggleWidget()">
+          📌 插件
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openAddModal()">
+        ➕ 添加任务
+      </button>
+      <button class="btn btn-secondary" onclick="editSelected()" id="editBtn" disabled>
+        ✏️ 编辑
+      </button>
+      <button class="btn btn-danger" onclick="deleteSelected()" id="delBtn" disabled>
+        🗑️ 删除
+      </button>
+      
+      <div class="view-tabs">
+        <button class="view-tab active" data-view="all" onclick="setView('all')">全部</button>
+        <button class="view-tab" data-view="today" onclick="setView('today')">今天</button>
+        <button class="view-tab" data-view="upcoming" onclick="setView('upcoming')">即将到期</button>
+        <button class="view-tab" data-view="done" onclick="setView('done')">已完成</button>
+      </div>
+      
+      <div class="spacer"></div>
+      
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜索任务..." oninput="renderTasks()">
+      </div>
+      
+      <div class="filter-group">
+        <span class="filter-label">分类:</span>
+        <select id="catFilter" onchange="renderTasks()">
+        </select>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats-bar" id="statsBar"></div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+  </div>
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">添加任务</h2>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="taskId">
+        
+        <div class="form-group">
+          <label>任务标题 *</label>
+          <input type="text" id="taskTitle" placeholder="输入任务标题...">
+        </div>
+        
+        <div class="form-group">
+          <label>任务描述</label>
+          <textarea id="taskDesc" placeholder="输入任务描述（可选）..."></textarea>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label>分类</label>
+            <select id="taskCat"></select>
+          </div>
+          <div class="form-group">
+            <label>优先级</label>
+            <select id="taskPriority">
+              <option value="normal">普通</option>
+              <option value="important">重要</option>
+              <option value="urgent">紧急</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>状态</label>
+          <select id="taskStatus">
+            <option value="todo">待办</option>
+            <option value="progress">进行中</option>
+            <option value="done">已完成</option>
+          </select>
+        </div>
+        
+        <label class="form-check">
+          <input type="checkbox" id="taskHasDue" onchange="toggleDueTime()">
+          <span>设置截止时间</span>
+        </label>
+        
+        <div id="dueTimeGroup" style="display: none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>截止日期</label>
+              <input type="date" id="taskDueDate">
+            </div>
+            <div class="form-group">
+              <label>截止时间</label>
+              <input type="time" id="taskDueTime" value="09:00">
+            </div>
+          </div>
+        </div>
+        
+        <label class="form-check">
+          <input type="checkbox" id="taskHasRemind" onchange="toggleRemindTime()">
+          <span>设置提醒时间</span>
+        </label>
+        
+        <div id="remindTimeGroup" style="display: none;">
+          <div class="form-row">
+            <div class="form-group">
+              <label>提醒日期</label>
+              <input type="date" id="taskRemindDate">
+            </div>
+            <div class="form-group">
+              <label>提醒时间</label>
+              <input type="time" id="taskRemindTime" value="09:00">
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>重复周期</label>
+          <select id="taskRepeat">
+            <option value="none">不重复</option>
+            <option value="daily">每天</option>
+            <option value="weekly">每周</option>
+            <option value="monthly">每月</option>
+            <option value="weekdays">工作日</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveTask()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal" style="width: 420px;">
+      <div class="modal-header">
+        <h2>管理分类</h2>
+        <button class="modal-close" onclick="closeCategoryModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+          <input type="text" id="newCatName" placeholder="新分类名称" style="flex: 1; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-bg); color: var(--text-primary); outline: none;">
+          <input type="color" id="newCatColor" value="#667eea" style="width: 40px; padding: 2px; border-radius: 6px; cursor: pointer;">
+          <button class="btn btn-primary" onclick="addCategory()">添加</button>
+        </div>
+        <div id="catList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeCategoryModal()">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-overlay" id="shortcutsModal">
+    <div class="modal" style="width: 380px;">
+      <div class="modal-header">
+        <h2>快捷键</h2>
+        <button class="modal-close" onclick="document.getElementById('shortcutsModal').classList.remove('active')">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary);">快速添加任务</span>
+            <kbd style="padding: 4px 8px; background: var(--hover-bg); border-radius: 4px; font-size: 12px;">Ctrl+Shift+N</kbd>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary);">显示/隐藏桌面插件</span>
+            <kbd style="padding: 4px 8px; background: var(--hover-bg); border-radius: 4px; font-size: 12px;">Ctrl+Shift+W</kbd>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary);">关闭弹窗</span>
+            <kbd style="padding: 4px 8px; background: var(--hover-bg); border-radius: 4px; font-size: 12px;">Esc</kbd>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="document.getElementById('shortcutsModal').classList.remove('active')">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
