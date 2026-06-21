@@ -41,3 +41,12 @@ Desktop.ini
 *.tmp
 *.temp
 .cache/
+gen-icon.js
+
+# Legacy Go project files
+config/
+models/
+services/
+ui/
+widgets/
+debug.log

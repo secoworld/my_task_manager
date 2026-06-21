@@ -1,17 +1,19 @@
 {
   "name": "task-manager",
-  "version": "1.0.0",
-  "description": "Beautiful Windows Task Manager",
+  "version": "0.1.0",
+  "description": "Beautiful Windows Task Manager with desktop widget",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder"
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win portable"
   },
-  "keywords": ["task", "manager", "electron"],
-  "author": "",
+  "keywords": ["task", "manager", "electron", "todo", "productivity"],
+  "author": "secoworld",
   "license": "MIT",
   "devDependencies": {
-    "electron": "^28.0.0"
+    "electron": "^28.0.0",
+    "electron-builder": "^24.13.3"
   },
   "build": {
     "appId": "com.taskmanager.app",
@@ -19,8 +21,22 @@
     "directories": {
       "output": "dist"
     },
+    "files": [
+      "**/*",
+      "!data/**",
+      "!dist/**",
+      "!*.md",
+      "!gen-icon.js",
+      "!*.zip",
+      "!.git/**",
+      "!.gitignore"
+    ],
     "win": {
-      "target": "nsis"
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "任务管理器-v0.1.0-portable.exe"
     }
   }
 }
